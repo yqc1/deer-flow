@@ -5,6 +5,11 @@
 > **预计**：1-2 天
 > **这是整个项目最核心的一步。做完它，你就有一个真正能用的 Agent 了。**
 
+> ⚠️ **已按"多客户端架构"调整**（见 `replica/00-架构设计与路线图.md`）：
+> · 本文所有核心代码都放在 `packages/core/src/myagent_core/` 下
+> · 文中提到的 "CLI / 命令行的对话" 一律指 **`scripts/dev_run.py` 调试脚本**（直接调 core，方便快速验证）
+> · **正式的 CLI 客户端在阶段 6 才写**，那时候它走 HTTP 协议，不直接调 core
+
 ---
 
 ## 一、先理解要做什么
@@ -53,7 +58,7 @@
 
 ### FR-1 定义四个工具
 
-在 `src/myagent/tools.py` 里定义这四个：
+在 `packages/core/src/myagent_core/tools.py` 里定义这四个：
 
 | 工具 | 签名 | 作用 |
 |---|---|---|
@@ -103,7 +108,7 @@ def calculate(expression: str) -> str:
 
 ### FR-2 手工搭建 LangGraph 图
 
-在 `src/myagent/agent.py` 里：
+在 `packages/core/src/myagent_core/agent.py` 里：
 
 **第一步：定义状态**
 
@@ -230,7 +235,7 @@ except Exception as e:
 
 注意：这是**在内存里累积**，不是持久化（那是阶段 4）。
 
-放在 `cli.py` 里维护一个 `messages` 列表，每次调用 `graph.invoke({"messages": messages})`，然后把结果里的消息更新回去。
+放在调试脚本里维护一个 `messages` 列表，每次调用 `graph.invoke({"messages": messages})`，然后把结果里的消息更新回去。（阶段 4 会把这件事搬到服务端）
 
 ### FR-7 命令行要能看到工具调用过程
 
